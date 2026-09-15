@@ -13,17 +13,13 @@ class CheckRole
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // return $next($request);
-        // Cek apakah user sudah login
         if (!auth()->check()) {
             return redirect('/');
         }
 
-        // Cek apakah role user sesuai dengan yang diminta middleware
-        // Contoh: middleware('role:admin') maka $role = 'admin'
-        if (auth()->user()->role !== $role) {
+        if (!empty($roles) && !in_array(auth()->user()->role, $roles)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
