@@ -168,13 +168,13 @@ class UserSeeder extends Seeder
             ],
             [
                 'name' => 'Dikmas',
-                'email' => 'dikmas@dindik.bna',
+                'email' => 'staf-dikmas@dindik.bna',
                 'password' => bcrypt('Ambal47#'),
                 'role' => 'staff',
             ],
             [
                 'name' => 'PAUD',
-                'email' => 'paud@dindik.bna',
+                'email' => 'staf-paud@dindik.bna',
                 'password' => bcrypt('Prigi45#'),
                 'role' => 'staff',
             ],
