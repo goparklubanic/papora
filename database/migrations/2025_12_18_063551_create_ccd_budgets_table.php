@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('t3', 10, 2)->nullable();
             $table->decimal('t4', 10, 2)->nullable();
             $table->decimal('t5', 10, 2)->nullable();
-            $table->decimal('ct1_tw1', 10, 2)->default(0.00);
+            $table->decimal('tt1_tw1', 10, 2)->default(0.00);
             $table->decimal('tt1_tw2', 10, 2)->default(0.00);
             $table->decimal('tt1_tw3', 10, 2)->default(0.00);
             $table->decimal('tt1_tw4', 10, 2)->default(0.00);
