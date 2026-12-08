@@ -23,4 +23,8 @@ class Ccd_indicator extends Model
     public function budget(){
         return $this->hasOne(Ccd_budget::class,'master_ik');
     }
+
+    public function benchmarks(){
+        return $this->hasMany(Ccd_benchmark::class,'master_ik');
+    }
 }

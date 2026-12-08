@@ -47,12 +47,6 @@ class UserSeeder extends Seeder
             ],
             // User Tambahan
             [
-                'name' => 'Kepala Dinas',
-                'email' => 'kadin@dindik.bna',
-                'password' => bcrypt('Lawen49#'),
-                'role' => 'kadin',
-            ],
-            [
                 'name' => 'Sekretariat Dinas',
                 'email' => 'sekdin@dindik.bna',
                 'password' => bcrypt('Tapen59#'),
