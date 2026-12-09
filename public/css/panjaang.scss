@@ -252,6 +252,11 @@ td.cet{
     cursor: pointer;
 }
 
+// custom width
+.w-50px{
+    min-width: 50px!important;
+}
+
 @media screen and (max-width: 450px) {
     #app-sidebar{
         width: 100%;

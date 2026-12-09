@@ -68,8 +68,21 @@
                     </tbody>
                 </table>
             </section>
+            {{-- Navigasi Input Kinerja - begin --}}
+            <section class="bg-white rounded-3 p-3 mb-2">
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    @for ($tw = 1; $tw <= 4; $tw++)
+                        <a href="{{ route('rensi.ukin.tw', ['master_ik' => $master_ik, 'tw' => $tw]) }}"
+                           class="btn btn-primary btn-sm">
+                            Input Tri Wulan {{ $tw }}
+                        </a>
+                    @endfor
+                </div>
+            </section>
+            {{-- Navigasi Input Kinerja - ended --}}
 
             {{-- Target, Realisasi dan Pencapaian Tri Wulan Kinerja --}}
+            {{--             
             <section class="bg-white rounded-3 p-3 mb-2">
                 <p class="title fw-bold">Target, Realisasi dan Pencapaian Tri Wulan Kinerja</p>
                 <div class="table-responsive">
@@ -108,9 +121,11 @@
                         </tbody>
                     </table>
                 </div>
-            </section>
+            </section> 
+            --}}
 
             {{-- Target, Realisasi dan Pencapaian Tri Wulan Keuangan --}}
+            {{-- 
             <section class="bg-white rounded-3 p-3 mb-2">
                 <p class="title fw-bold">Target, Realisasi dan Pencapaian Tri Wulan Keuangan</p>
                 <div class="table-responsive">
@@ -150,8 +165,10 @@
                     </table>
                 </div>
             </section>
+             --}}
 
             {{-- Analisa, Masalah, Solusi --}}
+            {{--             
             <section class="bg-white rounded-3 p-3 mb-2">
                 <div class="table-responsive">
                     <table class="table table-bordered table-sm mb-0">
@@ -171,7 +188,9 @@
                         </tbody>
                     </table>
                 </div>
-            </section>
+            </section> 
+            --}}
+
         </div>
     </div>
 @endsection

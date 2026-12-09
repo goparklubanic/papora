@@ -19,6 +19,15 @@ class RencaksiController extends Controller
         return view('rensi.iku',compact('master_ik'));
     }
 
+    public function nilai_kinerja(){
+        return view('rensi.nilai-kinerja');
+    }
+
+    public function ukin_tw($master_ik, $tw){
+        $topic = $this->eval_ik($master_ik);
+        return view('rensi.input-kinerja', compact('master_ik', 'tw', 'topic'));
+    }
+
     private function eval_ik($master_ik){
         if($master_ik !=='00-00-00-00-00-00'){
             list($tj_id,$ss_id,$pg_id,$kg_id,$sk_id,$ik_id) = explode("-",$master_ik);

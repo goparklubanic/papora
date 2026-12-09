@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V0\IndicatorsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\WalidataController;
 use App\Http\Controllers\CcdBudgetController;
+use App\Http\Controllers\CcdBenchmarkController;
 // use App\Http\Controllers\CcdDescController;
 
 // Login routes
@@ -52,7 +53,9 @@ Route::middleware(['auth'])->group(function () {
         //     echo $master_ik;
         // });
         Route::get('/ukur-kinerja/{master_ik}',[RencaksiController::class, 'ukin'])->name('rensi.ukin');
+        Route::get('/ukur-kinerja/{master_ik}/{tw}',[RencaksiController::class, 'ukin_tw'])->name('rensi.ukin.tw')->where('tw', '[1-4]');
         Route::get('/iku/{master_ik}',[RencaksiController::class, 'iku'])->name('rensi.iku');
+        Route::get('/nilai-kinerja',[RencaksiController::class, 'nilai_kinerja'])->name('rensi.nilai-kinerja');
     });
 
     // Administrator / Wali data area
@@ -112,6 +115,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/ukin/get-indi',[IndicatorsController::class, 'getIndi'])->name('api_v0.ukin.getindi');
         Route::get('/ukin/indidata/{master_ik}',[IndicatorsController::class, 'getindiData'])->name('api_v0.ukin.data');
         Route::PATCH('/admin/set-indikator',[IndicatorsController::class,'indi_update'])->name('walidata.indi_update');
+        // Ukur Kinerja - input or update ccd_benchmarks
+        Route::post('/ukin/benchmark', [CcdBenchmarkController::class, 'save'])->name('api_v0.ukin.benchmark.save');
+        Route::get('/ukin/nilai-kinerja', [CcdBenchmarkController::class, 'nilaiKinerja'])->name('api_v0.ukin.benchmark.nilai-kinerja');
     
         // SK Baru
         Route::get('/desc/list-kegiatan',[DescController::class, 'lstsk'])->name('api_v0.desc.list_sk');
