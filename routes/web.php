@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\WalidataController;
 use App\Http\Controllers\CcdBudgetController;
 use App\Http\Controllers\CcdBenchmarkController;
+use App\Http\Controllers\PythonClientController;
 // use App\Http\Controllers\CcdDescController;
 
 // Login routes
@@ -56,6 +57,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/ukur-kinerja/{master_ik}/{tw}',[RencaksiController::class, 'ukin_tw'])->name('rensi.ukin.tw')->where('tw', '[1-4]');
         Route::get('/iku/{master_ik}',[RencaksiController::class, 'iku'])->name('rensi.iku');
         Route::get('/nilai-kinerja',[RencaksiController::class, 'nilai_kinerja'])->name('rensi.nilai-kinerja');
+        Route::get('/list-kerja',[RencaksiController::class,'list_kerja'])->name('rensi.list_kerja');
     });
 
     // Administrator / Wali data area
@@ -114,6 +116,7 @@ Route::middleware(['auth'])->group(function () {
         // Ukur Kinerja
         Route::post('/ukin/get-indi',[IndicatorsController::class, 'getIndi'])->name('api_v0.ukin.getindi');
         Route::get('/ukin/indidata/{master_ik}',[IndicatorsController::class, 'getindiData'])->name('api_v0.ukin.data');
+        Route::get('/ukin/indilist',[IndicatorsController::class, 'allIndicators'])->name('api_v0.ukin.allindicators');
         Route::PATCH('/admin/set-indikator',[IndicatorsController::class,'indi_update'])->name('walidata.indi_update');
         // Ukur Kinerja - input or update ccd_benchmarks
         Route::post('/ukin/benchmark', [CcdBenchmarkController::class, 'save'])->name('api_v0.ukin.benchmark.save');
@@ -126,6 +129,12 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
+Route::group(['prefix'=>'pcpy'],function(){
+
+    Route::post('/permisi',[PythonClientController::class,'permisi'])->name('pcpy.permisi');
+    Route::post('/setornilai',[PythonClientController::class,'setornilai'])->name('pcpy.setornilai');
+
+});
 
 Route::group(['prefix'=>'rahasia'],function(){
     Route::get('/setbudget',[CcdBudgetController::class,'fillbuddget']);

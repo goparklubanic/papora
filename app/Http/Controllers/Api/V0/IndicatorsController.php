@@ -80,6 +80,40 @@ class IndicatorsController extends Controller
 
     }
 
+    public function allIndicators(){
+        $data = Ccd_indicator::with(['deskripsi'=>function($query){
+            $query->select('master_id','deskripsi_1');
+        }])
+        ->select("master_ik","master_id","indikator")
+        ->get();
+
+        if($data){
+            foreach($data as $d){
+                $kat = $this->descCategory($d['master_ik']);
+                $d['kategori'] = $kat;
+            }
+            return response()->json([
+                "message"=>"Data ditemukan",
+                "data"=>$data
+            ]);
+        }
+    }
+
+    private function descCategory(string $master_ik): string
+    {
+        // master_ik: tj-ss-pg-kg-sk-ik
+        $segments = array_pad(explode('-', $master_ik), 6, '00');
+        [, $ss, $pg, $kg, $sk] = $segments;
+
+        return match (true) {
+            $sk !== '00' => 'Sub Kegiatan',
+            $kg !== '00' => 'Kegiatan',
+            $pg !== '00' => 'Program',
+            $ss !== '00' => 'Sasaran',
+            default => 'Tujuan',
+        };
+    }
+
     private function indValidate($req){
         $data = $req->validate([
             'master_ik'      => ['required', 'string','regex:/^\d{2}(-\d{2}){5}$/', 'exists:ccd_indicators,master_ik'],

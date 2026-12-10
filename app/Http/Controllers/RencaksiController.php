@@ -28,6 +28,10 @@ class RencaksiController extends Controller
         return view('rensi.input-kinerja', compact('master_ik', 'tw', 'topic'));
     }
 
+    public function list_kerja(){
+        return view('rensi.list-kerja');
+    }
+
     private function eval_ik($master_ik){
         if($master_ik !=='00-00-00-00-00-00'){
             list($tj_id,$ss_id,$pg_id,$kg_id,$sk_id,$ik_id) = explode("-",$master_ik);

@@ -20,3 +20,5 @@ yarn-error.log
 oc_session.txt
 /docs
 /database/*.sql
+Caddyfile
+*.pem
