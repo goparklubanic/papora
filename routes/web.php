@@ -132,6 +132,7 @@ Route::middleware(['auth'])->group(function () {
 Route::group(['prefix'=>'pcpy'],function(){
 
     Route::post('/permisi',[PythonClientController::class,'permisi'])->name('pcpy.permisi');
+    Route::get('/getcsrft',[PythonClientController::class,'getcsrft'])->name('pcpy.getcsrft');
     Route::post('/setornilai',[PythonClientController::class,'setornilai'])->name('pcpy.setornilai');
 
 });

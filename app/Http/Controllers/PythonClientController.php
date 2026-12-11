@@ -15,6 +15,13 @@ class PythonClientController extends Controller
         return response()->json($this->basicAuthIsValid($request));
     }
 
+    public function getcsrft()
+    {
+        return response()->json([
+            'csrf_token' => csrf_token(),
+        ]);
+    }
+
     private function basicAuthIsValid(Request $request): bool
     {
         // Basic HTTP Authentication: Authorization: Basic base64(email:password)
