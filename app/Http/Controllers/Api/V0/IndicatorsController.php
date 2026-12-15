@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V0;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Ccd_desc;
 use App\Models\Ccd_indicator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -97,6 +98,66 @@ class IndicatorsController extends Controller
                 "data"=>$data
             ]);
         }
+    }
+
+    public function deskripsiMap()
+    {
+        // peta deskripsi ccd_descs berdasarkan master_id (tj-ss-pg-kg-sk)
+        $descMap = Ccd_desc::pluck('deskripsi_1', 'master_id');
+
+        $data = Ccd_indicator::select('master_ik', 'indikator')
+            ->whereNotNull('master_ik')
+            ->orderBy('master_ik')
+            ->get()
+            ->filter(function ($indicator) {
+                // hanya master_ik yang valid dan tidak punya segmen "00"
+                if (!preg_match('/^\d{2}(-\d{2}){5}$/', $indicator->master_ik)) {
+                    return false;
+                }
+
+                return !in_array('00', explode('-', $indicator->master_ik), true);
+            })
+            ->map(function ($indicator) use ($descMap) {
+                $segments = explode('-', $indicator->master_ik);
+
+                // segmen 1-5 sebagai sub kegiatan
+                $sk_id = implode('-', array_slice($segments, 0, 5));
+
+                // segmen kelima diganti "00" sebagai kegiatan
+                $kgSegments = array_slice($segments, 0, 5);
+                $kgSegments[4] = '00';
+                $kg_id = implode('-', $kgSegments);
+
+                // segmen keempat diganti "00" sebagai program
+                $pgSegments = $kgSegments;
+                $pgSegments[3] = '00';
+                $pg_id = implode('-', $pgSegments);
+
+                return [
+                    'program' => [
+                        'id' => $pg_id,
+                        'deskripsi' => $descMap[$pg_id] ?? '',
+                    ],
+                    'kegiatan' => [
+                        'id' => $kg_id,
+                        'deskripsi' => $descMap[$kg_id] ?? '',
+                    ],
+                    'subkegiatan' => [
+                        'id' => $sk_id,
+                        'deskripsi' => $descMap[$sk_id] ?? '',
+                    ],
+                    'indikator' => [
+                        'id' => $indicator->master_ik,
+                        'deskripsi' => $indicator->indikator,
+                    ],
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'message' => 'Data ditemukan',
+            'data' => $data,
+        ]);
     }
 
     private function descCategory(string $master_ik): string

@@ -11,6 +11,13 @@
     <div class="row mt-2 ff-dosis">
         <div class="col-sm-10 mx-auto">
             @if($master_ik=="00-00-00-00-00-00")
+            {{-- Cari Sub Kegiatan:begin --}}
+            <section class="bg-white rouded p-3 mb-3">
+                <h4>Cari Sub Kegiatan</h4>
+                <a href="{{ route('rensi.sk-list') }}" class="btn btn-success rounded">Cari Data!</a>
+            </section>
+            {{-- Cari Sub Kegiatan:ended --}}
+{{-- 
             <section class="bg-white rounded-3 p-3 mb-2">
                 <h4>Tentukan indikator kinerja</h4>
                 <input type="text" class="form-control border border-1 border-secondary" id="paramindi" placeholder="Tulis beberapa kalimat awal indikator, lalu tekan enter">
@@ -24,6 +31,7 @@
                     <tbody id="indidata" class="fsz-6"></tbody>
                 </table>
             </section>
+             --}}
             @endif
             <section class="bg-white rounded-3 p-3 mb-2">
                 <h3>Pengukuran Kinerja Tahun {{ date('Y') }}</h3>
@@ -81,115 +89,7 @@
             </section>
             {{-- Navigasi Input Kinerja - ended --}}
 
-            {{-- Target, Realisasi dan Pencapaian Tri Wulan Kinerja --}}
-            {{--             
-            <section class="bg-white rounded-3 p-3 mb-2">
-                <p class="title fw-bold">Target, Realisasi dan Pencapaian Tri Wulan Kinerja</p>
-                <div class="table-responsive">
-                    <table class="table table-sm mb-0">
-                        <thead>
-                            <tr class="text-center">
-                                <th class="text-start" style="width:25%">Komponen</th>
-                                <th>Tri Wulan 1</th>
-                                <th>Tri Wulan 2</th>
-                                <th>Tri Wulan 3</th>
-                                <th>Tri Wulan 4</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="text-center">
-                                <td class="fw-bold text-start">Target</td>
-                                <td contenteditable=false id="kt_tw1"></td>
-                                <td contenteditable=false id="kt_tw2"></td>
-                                <td contenteditable=false id="kt_tw3"></td>
-                                <td contenteditable=false id="kt_tw4"></td>
-                            </tr>
-                            <tr class="text-center">
-                                <td class="fw-bold text-start">Realisasi</td>
-                                <td contenteditable=true class="cet" id="kr_tw1"></td>
-                                <td contenteditable=true class="cet" id="kr_tw2"></td>
-                                <td contenteditable=true class="cet" id="kr_tw3"></td>
-                                <td contenteditable=true class="cet" id="kr_tw4"></td>
-                            </tr>
-                            <tr class="text-center">
-                                <td class="fw-bold text-start">Capaian</td>
-                                <td contenteditable=false id="kc_tw1"></td>
-                                <td contenteditable=false id="kc_tw2"></td>
-                                <td contenteditable=false id="kc_tw3"></td>
-                                <td contenteditable=false id="kc_tw4"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section> 
-            --}}
-
-            {{-- Target, Realisasi dan Pencapaian Tri Wulan Keuangan --}}
-            {{-- 
-            <section class="bg-white rounded-3 p-3 mb-2">
-                <p class="title fw-bold">Target, Realisasi dan Pencapaian Tri Wulan Keuangan</p>
-                <div class="table-responsive">
-                    <table class="table table-sm mb-0">
-                        <thead>
-                            <tr class="text-center">
-                                <th class="text-start" style="width:25%">Komponen</th>
-                                <th>Tri Wulan 1</th>
-                                <th>Tri Wulan 2</th>
-                                <th>Tri Wulan 3</th>
-                                <th>Tri Wulan 4</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="fw-bold text-start">Target</td>
-                                <td class="text-end" contenteditable=false id="at_tw1"></td>
-                                <td class="text-end" contenteditable=false id="at_tw2"></td>
-                                <td class="text-end" contenteditable=false id="at_tw3"></td>
-                                <td class="text-end" contenteditable=false id="at_tw4"></td>
-                            </tr>
-                            <tr>
-                                <td class="fw-bold text-start">Realisasi</td>
-                                <td class="text-end cet" contenteditable=true id="ar_tw1"></td>
-                                <td class="text-end cet" contenteditable=true id="ar_tw2"></td>
-                                <td class="text-end cet" contenteditable=true id="ar_tw3"></td>
-                                <td class="text-end cet" contenteditable=true id="ar_tw4"></td>
-                            </tr>
-                            <tr>
-                                <td class="fw-bold text-start">Capaian</td>
-                                <td class="text-end" contenteditable=false id="ac_tw1"></td>
-                                <td class="text-end" contenteditable=false id="ac_tw2"></td>
-                                <td class="text-end" contenteditable=false id="ac_tw3"></td>
-                                <td class="text-end" contenteditable=false id="ac_tw4"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-             --}}
-
-            {{-- Analisa, Masalah, Solusi --}}
-            {{--             
-            <section class="bg-white rounded-3 p-3 mb-2">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-sm mb-0">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Analisa</th>
-                                <th>Masalah</th>
-                                <th>Solusi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="cet" contenteditable="true" id="analisa" style="height:80px"></td>
-                                <td class="cet" contenteditable="true" id="masalah"></td>
-                                <td class="cet" contenteditable="true" id="solusi"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section> 
-            --}}
+            
 
         </div>
     </div>
@@ -229,6 +129,7 @@
             })
         }
         // query pencarian indikator
+        
         $("#paramindi").on('keypress', function (ev) {
             if (ev.which === 13) {
                 ev.preventDefault();
@@ -254,6 +155,7 @@
                 });
             }
         });
+
 
         // deteksi perubahan kelas .cet
         $("td.cet").on('keydown',function(e){

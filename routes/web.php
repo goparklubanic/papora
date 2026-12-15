@@ -43,9 +43,9 @@ Route::middleware(['auth'])->group(function () {
     
 
     Route::group(['prefix'=>'edit'], function(){
-        Route::get('/deskripsi/{master_id}', [RenstraController::class, 'desc_edit'])->name('edit.deskripsi');
-        Route::get('/indikator/{master_id}', [RenstraController::class, 'indi_edit'])->name('edit.indikator');
-        Route::get('/analisa/{master_ik}',[RenstraController::class, 'anal_edit'])->name('edit.analisa');
+        Route::get('/deskripsi/{master_id}', [RenstraController::class, 'desc_edit'])->middleware('role:staff')->name('edit.deskripsi'); #staffonly
+        Route::get('/indikator/{master_id}', [RenstraController::class, 'indi_edit'])->middleware('role:staff')->name('edit.indikator'); #staffonly
+        Route::get('/analisa/{master_ik}',[RenstraController::class, 'anal_edit'])->middleware('role:staff')->name('edit.analisa'); #staffonly
     });
 
     Route::group(['prefix'=>'rensi'], function(){
@@ -54,10 +54,11 @@ Route::middleware(['auth'])->group(function () {
         //     echo $master_ik;
         // });
         Route::get('/ukur-kinerja/{master_ik}',[RencaksiController::class, 'ukin'])->name('rensi.ukin');
-        Route::get('/ukur-kinerja/{master_ik}/{tw}',[RencaksiController::class, 'ukin_tw'])->name('rensi.ukin.tw')->where('tw', '[1-4]');
+        Route::get('/ukur-kinerja/{master_ik}/{tw}',[RencaksiController::class, 'ukin_tw'])->middleware('role:staff')->name('rensi.ukin.tw')->where('tw', '[1-4]'); #staffonly
         Route::get('/iku/{master_ik}',[RencaksiController::class, 'iku'])->name('rensi.iku');
         Route::get('/nilai-kinerja',[RencaksiController::class, 'nilai_kinerja'])->name('rensi.nilai-kinerja');
         Route::get('/list-kerja',[RencaksiController::class,'list_kerja'])->name('rensi.list_kerja');
+        Route::get('/sk-list',[RencaksiController::class,'sklist'])->name('rensi.sk-list');
     });
 
     // Administrator / Wali data area
@@ -92,6 +93,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/desc/getSubkegiatan/{master_id}', [DescController::class, 'getSubkegiatan'])->name('api_v0_desc.getSubkegiatan');
         Route::get('/desc/detailcode/{master_id}', [DescController::class, 'detailcode'])->name('api_v0_desc.detailcode');
         Route::get('/desc/detail/{master_id}', [DescController::class, 'detail'])->name('api_v0_desc.detail');
+        Route::get('/descmap',[IndicatorsController::class, 'deskripsiMap'])->name('api_v0.descmap');
         // Update description and indicator
         Route::get('/get/description/{master_id}', [DescController::class, 'getdescription'])->name('api_v0_desc.getdescription');
         Route::post('/set/description', [DescController::class, 'setdesctiption'])->name('api_v0_desc.setdesctiption');

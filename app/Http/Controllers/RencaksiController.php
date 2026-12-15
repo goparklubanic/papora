@@ -15,6 +15,10 @@ class RencaksiController extends Controller
         return view('rensi.ukur-kinerja',compact('master_ik','topic'));
     }
 
+    public function sklist(){
+        return view('rensi.sklist');
+    }
+
     public function iku($master_ik){
         return view('rensi.iku',compact('master_ik'));
     }
