@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreign('master_ik')->references('master_ik')->on('ccd_indicators');
             $table->integer('tahun');
             $table->integer('triwulan')->comment('1 sampai 4');
-            $table->decimal('targ_kinerja', 6, 2);
+            $table->decimal('targ_kinerja', 9, 2);
             $table->decimal('real_kinerja', 6, 2);
             $table->decimal('capn_kinerja', 6, 2);
             $table->integer('targ_finance');

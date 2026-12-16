@@ -17,9 +17,12 @@
     <a class="nav-link my-1 p-0" href="{{ url('rensi/iku/00-00-00-00-00-00') }}">I K U</a>
   </li>
   {{-- {{ Auth::user()->name }} --}}
-  @if (Auth::user()->name == 'Walidata')
+  @if (Auth::check() && Auth::user()->name == 'Walidata')
     <li class="nav-item bg-link">
     <a class="nav-link my-1 p-0" href="{{ route('walidata.index') }}">Administrator</a>
+  </li>
+    <li class="nav-item bg-link">
+    <a class="nav-link my-1 p-0" href="{{ route('resuman.index') }}">Manajemen User</a>
   </li>
   @endif
 </ul>
