@@ -28,7 +28,8 @@ class SecurityHeaders
                 "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
                 "img-src 'self' data: https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com",
                 "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com https://fonts.googleapis.com",
-                "connect-src 'self'",
+                // Izinkan pengambilan source map (devtools) dari CDN yang dipakai.
+                "connect-src 'self' https://cdn.jsdelivr.net https://code.jquery.com",
                 "frame-ancestors 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",
