@@ -74,23 +74,29 @@
                                     </td>
                                     <td>{{ optional($user->created_at)->format('d-m-Y H:i') ?? '-' }}</td>
                                     <td class="text-end">
-                                        <a href="{{ route('resuman.show', $user->id) }}"
-                                            class="btn btn-sm btn-outline-info" title="Detail">
-                                            <i class="bi bi-eye"></i> Detail
-                                        </a>
-                                        <a href="{{ route('resuman.edit', $user->id) }}"
-                                            class="btn btn-sm btn-outline-warning" title="Edit">
-                                            <i class="bi bi-pencil"></i> Edit
-                                        </a>
-                                        <form action="{{ route('resuman.destroy', $user->id) }}" method="POST"
-                                            class="d-inline"
-                                            onsubmit="return confirm('Yakin ingin menghapus user ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
-                                                <i class="bi bi-trash"></i> Hapus
-                                            </button>
-                                        </form>
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <a href="{{ route('resuman.show', $user->id) }}"
+                                                class="btn btn-sm btn-outline-info d-inline-flex align-items-center justify-content-center p-0"
+                                                style="width: 40px;" title="Detail" aria-label="Detail">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{{ route('resuman.edit', $user->id) }}"
+                                                class="btn btn-sm btn-outline-warning d-inline-flex align-items-center justify-content-center p-0"
+                                                style="width: 40px;" title="Edit" aria-label="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form action="{{ route('resuman.destroy', $user->id) }}" method="POST"
+                                                class="d-inline-flex"
+                                                onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center p-0"
+                                                    style="width: 40px;" title="Hapus" aria-label="Hapus">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
