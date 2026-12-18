@@ -646,7 +646,9 @@ class DescController extends Controller
         // ->get();
         $mid = substr($master_id,0,11)."%";
         $skmax = DB::table('ccd_descs')
-        ->select(DB::raw('MAX(sk_id) + 1 as sk_id'))
+        // COALESCE penting saat sub kegiatan pertama belum ada,
+        // agar nilai yang dikembalikan 1 dan bukan null.
+        ->select(DB::raw('COALESCE(MAX(sk_id), 0) + 1 as sk_id'))
         ->where('master_id','like',$mid)
         ->get();
 
@@ -657,57 +659,135 @@ class DescController extends Controller
     }
 
     public function skbaru(Request $req){
-        $deskripsi = $req->deskripsi;
-        $indikator = $req->indikator;
-        $budgeting = $req->budget;
+        // Request JSON di-decode Laravel menjadi array, bukan object.
+        // Gunakan input() + data_get() agar aman untuk array maupun object.
+        $deskripsi = $req->input('deskripsi', []);
+        $indikator = $req->input('indikator', []);
+        $budgeting = $req->input('budget', []);
+
+        if (!is_array($deskripsi) || !is_array($indikator) || !is_array($budgeting)) {
+            return response()->json([
+                'status'=>'error',
+                'message'=>'Format data sub kegiatan tidak valid.'
+            ], 422);
+        }
+
+        $master_id = data_get($deskripsi, 'master_id');
+        $master_ik = $master_id ? $master_id.'-01' : null;
+
+        $validator = Validator::make([
+            'master_id'   => $master_id,
+            'deskripsi_1' => data_get($deskripsi, 'deskripsi_1'),
+            'indikator'   => data_get($indikator, 'indikator'),
+            'satuan'      => data_get($indikator, 'satuan'),
+        ], [
+            'master_id'   => ['required', 'string', 'regex:/^\d{2}(-\d{2}){4}$/'],
+            'deskripsi_1' => ['required', 'string'],
+            'indikator'   => ['required', 'string'],
+            'satuan'      => ['required', 'string', 'max:255'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Data sub kegiatan tidak valid.',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $segments = explode('-', $master_id);
+        $number = function ($source, $key) {
+            $value = data_get($source, $key);
+            return ($value === null || $value === '') ? null : $value;
+        };
 
         $data_deskripsi = [
-            "master_id"=>$deskripsi->master_id,
-            "tj_id"=>$deskripsi->tj_id,
-            "ss_id"=>$deskripsi->ss_id,
-            "pg_id"=>$deskripsi->pg_id,
-            "kg_id"=>$deskripsi->kg_id,
-            "sk_id"=>$deskripsi->sk_id,
-            "deskripsi_1"=>$deskripsi->deskripsi_1
+            "master_id"    => $master_id,
+            "tj_id"        => data_get($deskripsi, 'tj_id', $segments[0] ?? '00'),
+            "ss_id"        => data_get($deskripsi, 'ss_id', $segments[1] ?? '00'),
+            "pg_id"        => data_get($deskripsi, 'pg_id', $segments[2] ?? '00'),
+            "kg_id"        => data_get($deskripsi, 'kg_id', $segments[3] ?? '00'),
+            "sk_id"        => data_get($deskripsi, 'sk_id', $segments[4] ?? '00'),
+            "deskripsi_1"  => data_get($deskripsi, 'deskripsi_1', ''),
+            "deskripsi_2"  => data_get($deskripsi, 'deskripsi_2') ?? '',
         ];
 
         $data_indikator = [
-            "master_ik"=>$indikator->master_ik,
-            "master_id"=>$indikator->master_id,
-            "ik_id"=>'01',
-            "indikator"=>$indikator->indikator,
-            "baseline"=>$indikator->baseline,
-            "satuan"=>$indikator->satuan,
-            "t1"=>$indikator->t1,
-            "t2"=>$indikator->t2,
-            "t3"=>$indikator->t3,
-            "t4"=>$indikator->t4,
-            "t5"=>$indikator->t5,
-            "iku_alasan"=>$indikator->iku_alasan,
-            "iku_tipehitung"=>$indikator->tipehitung,
-            "iku_formulasi"=>$indikator->formulasi,
-            "iku_do"=>$indikator->do,
-            "iku_penjab"=>$indikator->iku_penjab,
-            "iku_sumberdata"=>$indikator->sumberdata
+            "master_ik"      => $master_ik,
+            "master_id"      => $master_id,
+            "ik_id"          => '01',
+            "indikator"      => data_get($indikator, 'indikator', ''),
+            "baseline"       => data_get($indikator, 'baseline'),
+            "satuan"         => data_get($indikator, 'satuan', ''),
+            "t1"             => $number($indikator, 't1'),
+            "t2"             => $number($indikator, 't2'),
+            "t3"             => $number($indikator, 't3'),
+            "t4"             => $number($indikator, 't4'),
+            "t5"             => $number($indikator, 't5'),
+            "iku_alasan"     => data_get($indikator, 'iku_alasan'),
+            "iku_tipehitung" => data_get($indikator, 'iku_tipehitung', data_get($indikator, 'tipehitung')),
+            "iku_formulasi"  => data_get($indikator, 'iku_formulasi', data_get($indikator, 'formulasi')),
+            "iku_do"         => data_get($indikator, 'iku_do', data_get($indikator, 'do')),
+            "iku_penjab"     => data_get($indikator, 'iku_penjab'),
+            "iku_sumberdata" => data_get($indikator, 'iku_sumberdata', data_get($indikator, 'sumberdata')),
         ];
 
         $data_budgeting = [
-            "budget_has"=> (string) \Illuminate\Support\Str::uuid(),
-            "master_ik"=>$budgeting->master_ik,
-            "t1"=>$budgeting->t1,
-            "t2"=>$budgeting->t2,
-            "t3"=>$budgeting->t3,
-            "t4"=>$budgeting->t4,
-            "t5"=>$budgeting->t5,
+            "master_ik" => $master_ik,
+            "t1"        => $number($budgeting, 't1'),
+            "t2"        => $number($budgeting, 't2'),
+            "t3"        => $number($budgeting, 't3'),
+            "t4"        => $number($budgeting, 't4'),
+            "t5"        => $number($budgeting, 't5'),
         ];
 
+        $budget_hash = (string) \Illuminate\Support\Str::uuid();
+
+        try {
+            DB::transaction(function () use (
+                $master_id,
+                $master_ik,
+                $data_deskripsi,
+                $data_indikator,
+                $data_budgeting,
+                $budget_hash
+            ) {
+                Ccd_desc::updateOrCreate(
+                    ['master_id' => $master_id],
+                    $data_deskripsi
+                );
+
+                Ccd_indicator::updateOrCreate(
+                    ['master_ik' => $master_ik],
+                    $data_indikator
+                );
+
+                $budget = Ccd_budget::firstOrNew(['master_ik' => $master_ik]);
+                if (!$budget->exists) {
+                    $budget->budget_hash = $budget_hash;
+                }
+                $budget->fill($data_budgeting)->save();
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Data sub kegiatan gagal disimpan.',
+            ], 500);
+        }
+
+        $saved_budget = Ccd_budget::where('master_ik', $master_ik)->first();
+        $data_budgeting['budget_hash'] = $saved_budget->budget_hash ?? $budget_hash;
+
         $response = [
-            'status'=>'success',
-            'data'=>[
-                'desk'=>$data_deskripsi,
-                'indi'=>$data_indikator,
-                'bdgt'=>$data_budgeting
-            ]
+            'status'  => 'success',
+            'message' => 'Data sub kegiatan berhasil disimpan.',
+            'data'    => [
+                'desk' => $data_deskripsi,
+                'indi' => $data_indikator,
+                'bdgt' => $data_budgeting,
+            ],
         ];
 
         return response()->json($response);
