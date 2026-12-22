@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Ccd_desc extends Model
 {
+    use SoftDeletes;
+
     // table name ccd_descs, primary key master_id, autoincrement off
     protected $table = 'ccd_descs';
     protected $primaryKey = 'master_id';

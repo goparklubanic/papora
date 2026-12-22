@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Ccd_indicator extends Model
 {
+    use SoftDeletes;
+
     // table name ccd_indicators, primary key master_id, autoincrement off
     protected $table = 'ccd_indicators';
     protected $primaryKey = 'master_ik';

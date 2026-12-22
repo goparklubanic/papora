@@ -10,6 +10,7 @@ use App\Models\Ccd_indicator;
 use App\Models\Ccd_budget;
 // use PHPUnit\Metadata\After;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class DescController extends Controller
 {
@@ -792,6 +793,155 @@ class DescController extends Controller
 
         return response()->json($response);
     }
+
+    // Basic Crud Operation On ccd_descs: begin
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'master_id'   => ['required', 'string', 'regex:/^\d{2}(-\d{2}){4}$/', 'unique:ccd_descs,master_id'],
+            'tj_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'ss_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'pg_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'kg_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'sk_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'tahun'       => ['sometimes', 'nullable', 'integer', 'between:2000,2100'],
+            'deskripsi_1' => ['required', 'string'],
+            'deskripsi_2' => ['nullable', 'string'],
+        ]);
+
+        $segments = explode('-', $data['master_id']);
+        foreach (['tj_id', 'ss_id', 'pg_id', 'kg_id', 'sk_id'] as $index => $field) {
+            if (!array_key_exists($field, $data) || $data[$field] === null || $data[$field] === '') {
+                $data[$field] = $segments[$index] ?? '00';
+            }
+        }
+
+        if (!array_key_exists('deskripsi_2', $data) || $data['deskripsi_2'] === null) {
+            $data['deskripsi_2'] = '';
+        }
+
+        if (!array_key_exists('tahun', $data) || $data['tahun'] === null || $data['tahun'] === '') {
+            unset($data['tahun']);
+        }
+
+        $desc = Ccd_desc::create($data);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Deskripsi berhasil ditambahkan.',
+            'data'    => $desc,
+        ], 201);
+    }
+
+    public function save(Request $request, $master_id = null)
+    {
+        $master_id = $master_id ?? $request->input('master_id');
+
+        if (!$master_id) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_id wajib diisi.',
+            ], 422);
+        }
+
+        $desc = Ccd_desc::where('master_id', $master_id)->first();
+        if (!$desc) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Deskripsi tidak ditemukan.',
+            ], 404);
+        }
+
+        $data = $request->validate([
+            'master_id'   => [
+                'sometimes',
+                'string',
+                'regex:/^\d{2}(-\d{2}){4}$/',
+                Rule::unique('ccd_descs', 'master_id')->ignore($master_id, 'master_id'),
+            ],
+            'tj_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'ss_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'pg_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'kg_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'sk_id'       => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/'],
+            'tahun'       => ['sometimes', 'nullable', 'integer', 'between:2000,2100'],
+            'deskripsi_1' => ['sometimes', 'required', 'string'],
+            'deskripsi_2' => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        // Primary key tidak boleh diubah melalui endpoint update.
+        unset($data['master_id']);
+
+        $segments = explode('-', $master_id);
+        foreach (['tj_id', 'ss_id', 'pg_id', 'kg_id', 'sk_id'] as $index => $field) {
+            if (array_key_exists($field, $data) && ($data[$field] === null || $data[$field] === '')) {
+                $data[$field] = $segments[$index] ?? '00';
+            }
+        }
+
+        if (array_key_exists('deskripsi_2', $data) && $data['deskripsi_2'] === null) {
+            $data['deskripsi_2'] = '';
+        }
+
+        if (array_key_exists('tahun', $data) && ($data['tahun'] === null || $data['tahun'] === '')) {
+            unset($data['tahun']);
+        }
+
+        $desc->update($data);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Deskripsi berhasil diperbarui.',
+            'data'    => $desc->fresh(),
+        ]);
+    }
+
+    public function destroy(Request $request, $master_id = null)
+    {
+        $master_id = $master_id ?? $request->input('master_id');
+
+        if (!$master_id) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_id wajib diisi.',
+            ], 422);
+        }
+
+        $desc = Ccd_desc::where('master_id', $master_id)->first();
+        if (!$desc) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Deskripsi tidak ditemukan.',
+            ], 404);
+        }
+
+        try {
+            DB::transaction(function () use ($desc) {
+                $masterIks = Ccd_indicator::where('master_id', $desc->master_id)
+                    ->pluck('master_ik');
+
+                if ($masterIks->isNotEmpty()) {
+                    Ccd_budget::whereIn('master_ik', $masterIks)->delete();
+                    Ccd_indicator::whereIn('master_ik', $masterIks)->delete();
+                }
+
+                $desc->delete();
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Deskripsi gagal dihapus.',
+            ], 500);
+        }
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Deskripsi berhasil dihapus.',
+        ]);
+    }
+    // Basic Crud Operation On ccd_descs: ended
 
     private function indValidate($data){
         $validator = Validator::make($data, [

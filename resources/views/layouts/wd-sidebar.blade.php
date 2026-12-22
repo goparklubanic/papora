@@ -13,5 +13,11 @@
     <li class="nav-item bg-link">
       <a href="{{ route('walidata.form-sk') }}" class="nav-link my-1 p-0">Sub Kegiatan Baru</a>
     </li>
+    <li class="nav-item bg-link">
+      <a href="{{ route('walidata.desc') }}" class="nav-link my-1 p-0">Data Deskripsi</a>
+    </li>
+    <li class="nav-item bg-link">
+      <a href="{{ route('walidata.indikator') }}" class="nav-link my-1 p-0">Data Indikator</a>
+    </li>
   @endif
 </ul>

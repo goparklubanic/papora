@@ -24,5 +24,11 @@
     <li class="nav-item bg-link">
     <a class="nav-link my-1 p-0" href="{{ route('resuman.index') }}">Manajemen User</a>
   </li>
+    <li class="nav-item bg-link">
+    <a class="nav-link my-1 p-0" href="{{ route('walidata.desc') }}">Data Deskripsi</a>
+  </li>
+    <li class="nav-item bg-link">
+    <a class="nav-link my-1 p-0" href="{{ route('walidata.indikator') }}">Data Indikator</a>
+  </li>
   @endif
 </ul>

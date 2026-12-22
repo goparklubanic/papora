@@ -49,8 +49,8 @@
                     <table class="table table-bordered table-sm align-middle mb-0">
                         <thead class="text-center">
                             <tr>
+                                <th rowspan="2">Bidang &amp; Kode</th>
                                 <th rowspan="2">
-                                    ID Indikator &amp;<br/>
                                     Deskripsi
                                 </th>
                                 <th rowspan="2">Indikator</th>
@@ -132,6 +132,7 @@
                 dataType: 'json',
                 success: function (res) {
                     const rows = res.data || [];
+                    const pjkd = res.pjk || [];
                     $tbody.empty();
 
                     if (!rows.length) {
@@ -140,10 +141,16 @@
                     }
 
                     rows.forEach(function (row) {
+                        const pjk = pjkd[row.master_ik] || {};
+
                         $tbody.append(`
                             <tr>
                                 <td>
-                                ${row.master_ik}<br/>
+                                    ${escapeHtml(pjk.bidang ?? pjk.penjab ?? '-')}<br/><br/>
+                                    ${escapeHtml(pjk.kodepok ?? '-')}<br/><br/>
+                                    ${escapeHtml(row.master_ik)}
+                                </td>
+                                <td>                                
                                     ${escapeHtml(row.deskripsi)}
                                 </td>
                                 <td>${escapeHtml(row.indikator)}</td>

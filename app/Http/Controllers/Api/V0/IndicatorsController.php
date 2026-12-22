@@ -8,6 +8,7 @@ use App\Models\Ccd_desc;
 use App\Models\Ccd_indicator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class IndicatorsController extends Controller
 {
@@ -85,19 +86,36 @@ class IndicatorsController extends Controller
         $data = Ccd_indicator::with(['deskripsi'=>function($query){
             $query->select('master_id','deskripsi_1');
         }])
-        ->select("master_ik","master_id","indikator")
+        ->select(
+            "master_ik",
+            "master_id",
+            "ik_id",
+            "indikator",
+            "satuan",
+            "baseline",
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "iku_alasan",
+            "iku_formulasi",
+            "iku_tipehitung",
+            "iku_do",
+            "iku_sumberdata",
+            "iku_penjab"
+        )
+        ->orderBy("master_ik")
         ->get();
 
-        if($data){
-            foreach($data as $d){
-                $kat = $this->descCategory($d['master_ik']);
-                $d['kategori'] = $kat;
-            }
-            return response()->json([
-                "message"=>"Data ditemukan",
-                "data"=>$data
-            ]);
+        foreach($data as $d){
+            $d['kategori'] = $this->descCategory($d['master_ik']);
         }
+
+        return response()->json([
+            "message"=>"Data ditemukan",
+            "data"=>$data
+        ]);
     }
 
     public function deskripsiMap()
@@ -160,6 +178,192 @@ class IndicatorsController extends Controller
         ]);
     }
 
+    // Basic Crud Operation on ccd_indicators: begin
+    
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'master_ik'      => [
+                'required',
+                'string',
+                'regex:/^\d{2}(-\d{2}){5}$/',
+                'unique:ccd_indicators,master_ik',
+            ],
+            'master_id'      => ['required', 'string', 'regex:/^\d{2}(-\d{2}){4}$/', 'exists:ccd_descs,master_id'],
+            'ik_id'          => ['sometimes', 'nullable', 'string', 'max:2'],
+            'indikator'      => ['required', 'string'],
+            'satuan'         => ['required', 'string', 'max:255'],
+            'baseline'       => ['sometimes', 'nullable', 'string', 'max:255'],
+            't1'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't2'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't3'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't4'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't5'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            'iku_alasan'     => ['sometimes', 'nullable', 'string'],
+            'iku_formulasi'  => ['sometimes', 'nullable', 'string'],
+            'iku_tipehitung' => ['sometimes', 'nullable', 'string'],
+            'iku_do'         => ['sometimes', 'nullable', 'string'],
+            'iku_sumberdata' => ['sometimes', 'nullable', 'string'],
+            'iku_penjab'     => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        if (substr($data['master_ik'], 0, 14) !== $data['master_id']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_id tidak sesuai dengan master_ik.',
+                'errors'  => [
+                    'master_id' => ['master_id harus sama dengan 5 segmen pertama master_ik.'],
+                ],
+            ], 422);
+        }
+
+        if (!array_key_exists('ik_id', $data) || $data['ik_id'] === null || $data['ik_id'] === '') {
+            $data['ik_id'] = substr($data['master_ik'], -2);
+        }
+
+        $indicator = Ccd_indicator::create($data);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Indikator berhasil ditambahkan.',
+            'data'    => $indicator,
+        ], 201);
+    }
+
+    public function detail(Request $request, $master_ik = null)
+    {
+        $master_ik = $master_ik ?? $request->input('master_ik');
+
+        if (!$master_ik) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_ik wajib diisi.',
+            ], 422);
+        }
+
+        $indicator = Ccd_indicator::with('deskripsi')
+            ->where('master_ik', $master_ik)
+            ->first();
+
+        if (!$indicator) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Indikator tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'status'  => 'success',
+            'data'    => $indicator,
+        ]);
+    }
+
+    public function save(Request $request, $master_ik = null)
+    {
+        $master_ik = $master_ik ?? $request->input('master_ik');
+
+        if (!$master_ik) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_ik wajib diisi.',
+            ], 422);
+        }
+
+        $indicator = Ccd_indicator::where('master_ik', $master_ik)->first();
+        if (!$indicator) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Indikator tidak ditemukan.',
+            ], 404);
+        }
+
+        $data = $request->validate([
+            'master_ik'      => [
+                'sometimes',
+                'string',
+                'regex:/^\d{2}(-\d{2}){5}$/',
+                Rule::unique('ccd_indicators', 'master_ik')->ignore($master_ik, 'master_ik'),
+            ],
+            'master_id'      => ['sometimes', 'string', 'regex:/^\d{2}(-\d{2}){4}$/', 'exists:ccd_descs,master_id'],
+            'ik_id'          => ['sometimes', 'nullable', 'string', 'max:2'],
+            'indikator'      => ['sometimes', 'required', 'string'],
+            'satuan'         => ['sometimes', 'required', 'string', 'max:255'],
+            'baseline'       => ['sometimes', 'nullable', 'string', 'max:255'],
+            't1'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't2'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't3'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't4'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            't5'             => ['sometimes', 'nullable', 'numeric', 'between:-999999.99,999999.99'],
+            'iku_alasan'     => ['sometimes', 'nullable', 'string'],
+            'iku_formulasi'  => ['sometimes', 'nullable', 'string'],
+            'iku_tipehitung' => ['sometimes', 'nullable', 'string'],
+            'iku_do'         => ['sometimes', 'nullable', 'string'],
+            'iku_sumberdata' => ['sometimes', 'nullable', 'string'],
+            'iku_penjab'     => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        if (isset($data['master_id']) && substr($master_ik, 0, 14) !== $data['master_id']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_id tidak sesuai dengan master_ik.',
+                'errors'  => [
+                    'master_id' => ['master_id harus sama dengan 5 segmen pertama master_ik.'],
+                ],
+            ], 422);
+        }
+
+        $allowedFields = [
+            'master_id', 'ik_id', 'indikator', 'satuan', 'baseline',
+            't1', 't2', 't3', 't4', 't5',
+            'iku_alasan', 'iku_formulasi', 'iku_tipehitung', 'iku_do', 'iku_sumberdata', 'iku_penjab',
+        ];
+
+        $updateData = collect($data)
+            ->except(['master_ik'])
+            ->only($allowedFields)
+            ->toArray();
+
+        if (array_key_exists('ik_id', $updateData) && ($updateData['ik_id'] === null || $updateData['ik_id'] === '')) {
+            $updateData['ik_id'] = substr($master_ik, -2);
+        }
+
+        $indicator->update($updateData);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Indikator berhasil diperbarui.',
+            'data'    => $indicator->fresh(),
+        ]);
+    }
+
+    public function destroy(Request $request, $master_ik = null)
+    {
+        $master_ik = $master_ik ?? $request->input('master_ik');
+
+        if (!$master_ik) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'master_ik wajib diisi.',
+            ], 422);
+        }
+
+        $indicator = Ccd_indicator::where('master_ik', $master_ik)->first();
+        if (!$indicator) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Indikator tidak ditemukan.',
+            ], 404);
+        }
+
+        $indicator->delete();
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Indikator berhasil dihapus.',
+        ]);
+    }
+    // Basic Crud Operation on ccd_indicators: ended
+
     private function descCategory(string $master_ik): string
     {
         // master_ik: tj-ss-pg-kg-sk-ik
@@ -205,4 +409,5 @@ class IndicatorsController extends Controller
         $vdata = array_merge($data,$ttrule);
         return $vdata;
     }
+
 }

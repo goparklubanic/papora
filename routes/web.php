@@ -73,6 +73,19 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tgkinerja', [WalidataController::class, 'tarkin'])->name('walidata.tarkin');
         Route::get('/tganggaran', [WalidataController::class, 'tarang'])->name('walidata.tarang');
         Route::get('/desc/form-sk',[WalidataController::class, 'skbaru'])->name('walidata.form-sk');
+
+        // Manajemen data deskripsi (ccd_descs)
+        Route::get('/desc', [WalidataController::class, 'desc'])->name('walidata.desc');
+        Route::post('/desc/store', [DescController::class, 'store'])->name('walidata.desc.store');
+        Route::match(['put', 'patch'], '/desc/save/{master_id?}', [DescController::class, 'save'])->name('walidata.desc.save');
+        Route::delete('/desc/destroy/{master_id?}', [DescController::class, 'destroy'])->name('walidata.desc.destroy');
+
+        // Manajemen data indikator (ccd_indicators)
+        Route::get('/indikator', [WalidataController::class, 'indikator'])->name('walidata.indikator');
+        Route::post('/indikator/store', [IndicatorsController::class, 'store'])->name('walidata.indikator.store');
+        Route::get('/indikator/detail/{master_ik?}', [IndicatorsController::class, 'detail'])->name('walidata.indikator.detail');
+        Route::match(['put', 'patch'], '/indikator/save/{master_ik?}', [IndicatorsController::class, 'save'])->name('walidata.indikator.save');
+        Route::delete('/indikator/destroy/{master_ik?}', [IndicatorsController::class, 'destroy'])->name('walidata.indikator.destroy');
     });
 
     Route::get('/logout', [LoginController::class, 'logout'])->name('logout');

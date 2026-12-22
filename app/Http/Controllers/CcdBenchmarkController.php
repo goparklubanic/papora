@@ -41,6 +41,7 @@ class CcdBenchmarkController extends Controller
             'tahun'     => ['required', 'integer', 'between:2026,2030'],
             'triwulan'  => ['required', 'integer', 'between:1,4'],
         ]);
+        $pjk=$this->mapkodepenjab();
 
         $data = Ccd_benchmark::query()
             ->select([
@@ -75,7 +76,7 @@ class CcdBenchmarkController extends Controller
             ->orderBy('ccd_descs.master_id')
             ->orderBy('ccd_indicators.master_ik')
             ->get()
-            ->map(function ($benchmark) {
+            ->map(function ($benchmark,$pjk) {
                 return [
                     'id'            => $benchmark->id,
                     'master_id'     => $benchmark->desc_master_id,
@@ -104,7 +105,114 @@ class CcdBenchmarkController extends Controller
             'success' => true,
             'filters' => $filters,
             'data'    => $data,
+            'pjk'=>$pjk,
         ]);
+    }
+
+    // assign penjab
+    private function mapkodepenjab(){
+        $data = [
+            '01-02-03-01-01-01'=>['penjab'=>'PORA','kodepok'=>'2.19.04.2.01.0002'],
+            '01-02-03-01-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.04.2.01'],
+            '01-02-03-00-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.04'],
+            '01-02-01-03-01-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03.2.04.0005'],
+            '01-02-01-03-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03.2.04'],
+            '01-02-01-02-01-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03.2.03.0007'],
+            '01-02-01-02-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03.2.03'],
+            '01-02-01-01-01-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03.2.02.0006'],
+            '01-02-01-01-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03.2.02'],
+            '01-02-01-00-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.03'],
+            '01-02-02-02-01-01'=>['penjab'=>'PORA','kodepok'=>'2.19.02.2.02.0003'],
+            '01-02-02-02-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.02.2.02'],
+            '01-02-02-01-02-01'=>['penjab'=>'PORA','kodepok'=>'2.19.02.2.01.0015'],
+            '01-02-02-01-01-01'=>['penjab'=>'PORA','kodepok'=>'2.19.02.2.01.0013'],
+            '01-02-02-01-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.02.2.01'],
+            '01-02-02-00-00-01'=>['penjab'=>'PORA','kodepok'=>'2.19.02'],
+            '01-01-02-01-02-01'=>['penjab'=>'PTK','kodepok'=>'1.01.04.2.01.0002'],
+            '01-01-02-01-01-01'=>['penjab'=>'PTK','kodepok'=>'1.01.04.2.01.0001'],
+            '01-01-02-01-00-01'=>['penjab'=>'PTK','kodepok'=>'1.01.04.2.01'],
+            '01-01-02-01-00-02'=>['penjab'=>'PTK','kodepok'=>'1.01.04.2.01'],
+            '01-01-02-00-00-01'=>['penjab'=>'PTK','kodepok'=>'1.01.04'],
+            '01-01-01-02-05-01'=>['penjab'=>'DIKMAS','kodepok'=>'1.01.02.2.04.0046'],
+            '01-01-01-02-04-01'=>['penjab'=>'DIKMAS','kodepok'=>'1.01.02.2.04.0018'],
+            '01-01-01-02-03-01'=>['penjab'=>'DIKMAS','kodepok'=>'1.01.02.2.04.0017'],
+            '01-01-01-02-01-01'=>['penjab'=>'DIKMAS','kodepok'=>'1.01.02.2.04.0010'],
+            '01-01-01-02-02-01'=>['penjab'=>'DIKMAS','kodepok'=>'1.01.02.2.04.00'],
+            '01-01-01-02-00-01'=>['penjab'=>'DIKMAS','kodepok'=>'1.01.02.2.04'],
+            '01-01-01-01-08-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0046'],
+            '01-01-01-01-07-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0045'],
+            '01-01-01-01-06-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0039'],
+            '01-01-01-01-05-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0026'],
+            '01-01-01-01-04-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0018'],
+            '01-01-01-01-03-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0016'],
+            '01-01-01-01-01-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.0002'],
+            '01-01-01-01-02-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03.00'],
+            '01-01-01-01-00-01'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03'],
+            '01-01-01-01-00-02'=>['penjab'=>'PAUD','kodepok'=>'1.01.02.2.03'],
+            '01-01-01-04-00-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02'],
+            '01-01-01-04-00-02'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02'],
+            '01-01-01-04-00-03'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02'],
+            '01-01-01-03-16-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0055'],
+            '01-01-01-03-15-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0054'],
+            '01-01-01-03-14-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0051'],
+            '01-01-01-03-13-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0050'],
+            '01-01-01-03-12-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0049'],
+            '01-01-01-03-11-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0048'],
+            '01-01-01-03-10-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0047'],
+            '01-01-01-03-09-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0039'],
+            '01-01-01-03-17-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0038'],
+            '01-01-01-03-08-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0029'],
+            '01-01-01-03-07-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0028'],
+            '01-01-01-03-06-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0025'],
+            '01-01-01-03-04-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0014'],
+            '01-01-01-03-03-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0011'],
+            '01-01-01-03-02-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01.0006'],
+            '01-01-01-03-00-01'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01'],
+            '01-01-01-03-00-02'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01'],
+            '01-01-01-03-00-03'=>['penjab'=>'SEKOLAH DASAR','kodepok'=>'1.01.02.2.01'],
+            '01-01-01-00-00-01'=>['penjab'=>'-','kodepok'=>'1.01.02'],
+            '01-03-01-04-03-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.09.0010'],
+            '01-03-01-04-02-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.09.0009'],
+            '01-03-01-04-01-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.09.0002'],
+            '01-03-01-04-00-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.09'],
+            '01-03-01-03-02-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.08.0004'],
+            '01-03-01-03-01-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.08.0002'],
+            '01-03-01-03-00-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.08'],
+            '01-03-01-05-03-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.07.0010'],
+            '01-03-01-05-00-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.07'],
+            '01-03-01-02-04-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.06.0004'],
+            '01-03-01-02-03-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.06.0003'],
+            '01-03-01-02-02-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.06.0002'],
+            '01-03-01-02-01-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.06.0001'],
+            '01-03-01-02-00-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.06'],
+            '01-03-01-01-03-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.02.0007'],
+            '01-03-01-01-02-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.02.0003'],
+            '01-03-01-01-01-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.02.0001'],
+            '01-03-01-01-00-01'=>['penjab'=>'SEKRETARIAT','kodepok'=>'1.01.01.2.02'],
+            '01-03-02-01-03-01'=>['penjab'=>'PEP','kodepok'=>'1.01.01.2.01.0007'],
+            '01-03-02-01-02-01'=>['penjab'=>'PEP','kodepok'=>'1.01.01.2.01.0006'],
+            '01-03-02-01-01-01'=>['penjab'=>'PEP','kodepok'=>'1.01.01.2.01.0001'],
+            '01-03-02-01-00-01'=>['penjab'=>'-','kodepok'=>'1.01.01.2.01'],
+            '01-03-02-00-00-01'=>['penjab'=>'PEP','kodepok'=>'1.01.01'],
+            '01-01-01-04-14-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0067'],
+            '01-01-01-04-13-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0060'],
+            '01-01-01-04-16-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0059'],
+            '01-01-01-04-12-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0058'],
+            '01-01-01-04-11-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0052'],
+            '01-01-01-04-10-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0042'],
+            '01-01-01-04-08-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0038'],
+            '01-01-01-04-07-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0032'],
+            '01-01-01-04-04-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0024'],
+            '01-01-01-04-03-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0014'],
+            '01-01-01-04-02-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.0012'],
+            '01-01-01-04-01-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.00'],
+            '01-01-01-04-05-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.00'],
+            '01-01-01-04-06-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.00'],
+            '01-01-01-04-09-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.00'],
+            '01-01-01-04-15-01'=>['penjab'=>'SEKMEN','kodepok'=>'1.01.02.2.02.00'],
+        ];
+        // return response()->json($data);
+        return $data;
     }
 
     /**
