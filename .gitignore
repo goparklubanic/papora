@@ -22,3 +22,5 @@ oc_session.txt
 /database/*.sql
 Caddyfile
 *.pem
+.neon
+.env.local
