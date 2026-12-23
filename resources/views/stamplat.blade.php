@@ -64,7 +64,7 @@
         </div>
 
         <div id="stamplat"
-             data-exec-url="{{ route('stamplat.exec') }}"
+             data-exec-url="{{ route('stamplat.exec', [], false) }}"
              data-host="{{ request()->getHost() }}"
              data-commands="{{ json_encode($commands) }}"></div>
     </div>

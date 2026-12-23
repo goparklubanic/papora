@@ -86,13 +86,15 @@ async function runRemote(line) {
     controller = new AbortController();
 
     try {
-        const res = await fetch(el.dataset.execUrl, {
+        const res = await fetch(execUrl, {
             method: 'POST',
             signal: controller.signal,
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': csrf,
+                'X-Requested-With': 'XMLHttpRequest',
             },
             body: JSON.stringify({ command: line }),
         });
@@ -103,13 +105,21 @@ async function runRemote(line) {
             term.writeln('\x1b[31mTerlalu banyak perintah. Tunggu sebentar.\x1b[0m');
         } else if (!res.ok) {
             term.writeln(`\x1b[31mServer menjawab ${res.status}.\x1b[0m`);
+        } else if (!(res.headers.get('content-type') || '').includes('application/json')) {
+            const where = res.redirected ? `dialihkan ke ${res.url}` : res.url;
+            console.error('[stamplat] Respons bukan JSON:', res.status, where, (await res.text()).slice(0, 300));
+            term.writeln(`\x1b[31mRespons bukan JSON (status ${res.status}, ${where}). Lihat Console browser.\x1b[0m`);
         } else {
             const { output } = await res.json();
             if (output) term.write(output.endsWith('\n') ? output : output + '\r\n');
         }
     } catch (e) {
-        if (e.name === 'AbortError') term.write('^C\r\n');
-        else term.writeln('\x1b[31mGagal menghubungi server.\x1b[0m');
+        if (e.name === 'AbortError') {
+            term.write('^C\r\n');
+        } else {
+            console.error('[stamplat] Request gagal:', execUrl, e);
+            term.writeln(`\x1b[31mGagal menghubungi server (${e.message}). Lihat tab Network/Console.\x1b[0m`);
+        }
     } finally {
         busy = false;
         controller = null;
