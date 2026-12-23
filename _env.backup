@@ -1,5 +1,5 @@
 APP_NAME=Simonev
-APP_ENV=local
+APP_ENV=production
 APP_KEY=base64:5A5PGxiNzWPr8Au4MwDrPP26Y3yvn5u2zP9N1g3z+/Q=
 APP_DEBUG=false
 APP_TIMEZONE=UTC

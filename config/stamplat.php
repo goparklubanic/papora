@@ -26,7 +26,7 @@ return [
         'artisan route:list'    => ['php', 'artisan', 'route:list', '--ansi'],
         'artisan migrate:status' => ['php', 'artisan', 'migrate:status', '--ansi'],
         'git pull origin main' => ['git', 'pull', 'origin', 'main'],
-        'ls -al'=>['ls','-la','--ansi'],
+        'ls -al'=>['ls','-la'],
     ],
 
 ];
