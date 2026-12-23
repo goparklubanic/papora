@@ -12,6 +12,7 @@ use App\Http\Controllers\CcdBudgetController;
 use App\Http\Controllers\CcdBenchmarkController;
 use App\Http\Controllers\PythonClientController;
 use App\Http\Controllers\ResumanController;
+use App\Http\Controllers\StamplatController;
 
 // use App\Http\Controllers\CcdDescController;
 
@@ -157,4 +158,8 @@ Route::group(['prefix'=>'pcpy'],function(){
 Route::group(['prefix'=>'rahasia'],function(){
     Route::get('/setbudget',[CcdBudgetController::class,'fillbuddget']);
     Route::resource('/resuman', ResumanController::class)->parameters(['resuman' => 'resuman']);
+    Route::get('/stamplat',[StamplatController::class, 'index'])->name('stamplat.index');
+    Route::post('/stamplat/exec',[StamplatController::class, 'exec'])
+    ->middleware('throttle:30,1')
+    ->name('stamplat.exec');
 });
